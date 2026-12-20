@@ -1,0 +1,74 @@
+rules_version = '2';
+// Paste this whole file into Firebase console > Firestore Database > Rules, then Publish.
+// The owner email below must match OWNER_EMAIL in firebase-config.js.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && email() == 'tanisha.patodi@gmail.com'; }
+    function memberDoc() { return /databases/$(database)/documents/members/$(email()); }
+    function isMember() {
+      return isOwner() || (signedIn() && exists(memberDoc()) && get(memberDoc()).data.active == true);
+    }
+    function isAdmin() { return isOwner() || (isMember() && get(memberDoc()).data.role == 'admin'); }
+    function textOk(field, maxLen) {
+      return !(field in request.resource.data) || (request.resource.data[field] is string && request.resource.data[field].size() <= maxLen);
+    }
+
+    // The friends list. Admins add, edit and remove people.
+    // Everyone else may change only their own name, colour and timestamps.
+    match /members/{id} {
+      allow read: if isMember();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isMember() && id == email()
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.active == resource.data.active);
+    }
+
+    // Goals: friends edit each other's freely (cheers, squad goals, fixing typos).
+    match /goals/{id} {
+      allow read: if isMember();
+      allow create, update: if isMember() && textOk('title', 120) && textOk('note', 300);
+      allow delete: if isMember();
+    }
+
+    // Activity log, used for the feed and the monthly recap.
+    match /feed/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.who == email() && textOk('text', 400);
+      allow delete: if isMember() && (resource.data.who == email() || isAdmin());
+    }
+
+    // Each person's fail counter and monthly check-ins are theirs alone to write.
+    match /stats/{id} {
+      allow read: if isMember();
+      allow write: if isMember() && id == email();
+    }
+    match /checkins/{id} {
+      allow read: if isMember();
+      allow create, update: if isMember() && request.resource.data.who == email()
+        && id == email() + '_' + request.resource.data.month && textOk('text', 2000);
+      allow delete: if isMember() && (resource.data.who == email() || isAdmin());
+    }
+
+    // Comments on goals.
+    match /comments/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.who == email() && textOk('text', 500);
+      allow delete: if isMember() && (resource.data.who == email() || isAdmin());
+    }
+
+    // Photos: a small preview in /photos and the full picture in /photoData.
+    match /photos/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.by == email() && textOk('thumb', 60000) && textOk('caption', 200);
+      allow update, delete: if isMember() && (resource.data.by == email() || isAdmin());
+    }
+    match /photoData/{id} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.by == email() && textOk('data', 900000);
+      allow delete: if isMember() && (resource.data.by == email() || isAdmin());
+    }
+  }
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our 2027</title>
+<meta name="description" content="Our shared 2027 resolutions notebook.">
+<meta name="theme-color" content="#1f2a7c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f2a7c'/%3E%3Cpath d='M14 34l12 12 24-28' fill='none' stroke='%23ffe14d' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+
+<header class="wrap">
+  <div class="top">
+    <nav class="views" id="views" aria-label="Sections" hidden>
+      <a href="#pages" data-v="pages">Pages</a><a href="#wall" data-v="wall">Photo wall</a><a href="#recap" data-v="recap">Recap</a><a href="#friends" data-v="friends" id="friendsLink" hidden>Friends</a>
+    </nav>
+    <button id="meBtn" type="button" hidden><i></i><span id="meN"></span></button>
+  </div>
+  <div class="mast">
+    <div>
+      <h1>Our 2027<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M1,7 C20,3 45,4 60,5 C75,6 88,3 99,4"/></svg></h1>
+      <p id="sub">Our resolutions, straight off the notebook page. Tick something off and everyone sees it right away.</p>
+      <div class="when"><div class="tr"><i id="yrb"></i></div><small id="yrt"></small></div>
+    </div>
+    <div class="sticky"><small>Our motto</small>Our story, our year.</div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="paper gate" id="gate"><p class="h">Opening the notebook…</p></section>
+</main>
+
+<!-- goal form -->
+<dialog id="dlg"><form id="gf" novalidate>
+  <h2 id="dt">New goal</h2>
+  <label>Goal<input id="f-title" required maxlength="80" placeholder="Learn to surf"></label>
+  <div class="two"><label>Whose page<select id="f-owner"></select></label><label>Kind of goal<select id="f-cat"></select></label></div>
+  <label>How do we track it?<select id="f-type"><option value="tick">Tick it off once</option><option value="num">Count up to a number</option><option value="steps">A few steps</option></select></label>
+  <div class="two" id="numf"><label>Target<input id="f-target" type="number" step="any" min="0" inputmode="decimal"></label><label>Counting what<input id="f-unit" maxlength="12" placeholder="kg, days, ₹"></label></div>
+  <label id="stepf">Steps, one per line<textarea id="f-steps" rows="4"></textarea></label>
+  <div class="two"><label>Finish by (optional)<input id="f-due" type="month" min="2027-01" max="2027-12"></label><label>Note (optional)<input id="f-note" maxlength="120" placeholder="Why it matters"></label></div>
+  <p class="err" id="ferr" role="alert"></p>
+  <div class="row"><button type="button" id="del">Delete</button><span></span><button type="button" class="cancel">Cancel</button><button class="ok" type="submit">Save goal</button></div>
+</form></dialog>
+
+<!-- photo post -->
+<dialog id="phD"><form id="phF" novalidate>
+  <h2>Post a photo</h2>
+  <p class="for" id="phFor"></p>
+  <img id="phPrev" alt="Preview of your photo">
+  <label>Say something<input id="phCap" maxlength="140" placeholder="Did it!"></label>
+  <p class="err" id="phErr" role="alert"></p>
+  <div class="row"><span></span><button type="button" class="cancel">Cancel</button><button class="ok" type="submit" id="phOk">Post photo</button></div>
+</form></dialog>
+<input type="file" id="phFile" accept="image/*" hidden>
+
+<!-- photo viewer -->
+<dialog id="lb" class="lb"><div class="lbin">
+  <img id="lbImg" alt="">
+  <div class="lbt"><p id="lbCap" class="h"></p><small id="lbMeta"></small></div>
+  <div class="row"><button type="button" id="lbDel">Delete photo</button><span></span><button type="button" class="cancel ok">Close</button></div>
+</div></dialog>
+
+<!-- friend form -->
+<dialog id="frD"><form id="frF" novalidate>
+  <h2 id="frT">Add a friend</h2>
+  <label>Name<input id="fr-name" required maxlength="24" placeholder="Riya"></label>
+  <label>Their Google email<input id="fr-email" type="email" required maxlength="120" placeholder="riya@gmail.com" autocomplete="off"></label>
+  <fieldset class="pens"><legend>Pen colour</legend><div id="fr-pens"></div></fieldset>
+  <label>Can they manage friends?<select id="fr-role"><option value="member">No, just their goals</option><option value="admin">Yes, they can add and remove people</option></select></label>
+  <p class="err" id="frErr" role="alert"></p>
+  <div class="row"><span></span><button type="button" class="cancel">Cancel</button><button class="ok" type="submit">Save</button></div>
+</form></dialog>
+
+<!-- me -->
+<dialog id="meD"><form id="meF" novalidate>
+  <h2>You</h2>
+  <p class="for" id="meEmail"></p>
+  <label>Name<input id="me-name" required maxlength="24"></label>
+  <fieldset class="pens"><legend>Pen colour</legend><div id="me-pens"></div></fieldset>
+  <div class="row"><button type="button" id="signOut">Sign out</button><span></span><button type="button" class="cancel">Cancel</button><button class="ok" type="submit">Save</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU"></button></div>
+<canvas id="cf"></canvas>
+
+<script src="firebase-config.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
